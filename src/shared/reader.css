@@ -1,0 +1,55 @@
+.reader{max-width:100%;display:block}
+.box{position:relative;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;max-height:calc(100vh - 32px);max-height:min(calc(100dvh - 32px),var(--free,100dvh));background:var(--canvas);width:385px;max-width:calc(100vw - 30px);padding:16px;border:1px solid var(--line);border-radius:21px;box-shadow:0 15px 60px -12px #12194142,0 2px 8px #1f285317}
+.box.compact{width:361px;padding:13px 14px}
+.top,.bottom-line,.row,.title-area,.pager-actions,.small-title{display:flex;align-items:center}
+.top{gap:10px;padding-bottom:14px}
+.top .meta,.progress-text{flex:1;min-width:0}
+.top .name{font-size:15px;font-weight:700;letter-spacing:.15px}
+.top .sub{color:var(--sub);font-size:11.5px;line-height:1.45;overflow-wrap:anywhere}
+.top .buttons{display:flex;gap:1px;align-items:center}
+.top .quiet{border-radius:10px}
+.bottom-line{margin-top:15px;padding-top:12px;border-top:1px solid var(--line);justify-content:space-between;gap:6px}
+.bottom-line .hint{font-size:12px;color:var(--sub)}
+.bottom-line .page-btn{min-height:38px;gap:6px;font-size:13px}
+.hc-ui .floating{width:48px;height:48px;border-radius:16px;box-shadow:0 5px 18px #15247744,0 1px 3px #1f275633,inset 0 0 0 1px #ffffff42;padding:3px;display:block;touch-action:none;cursor:grab;position:relative;-webkit-tap-highlight-color:transparent}
+.hc-ui .floating:hover,.hc-ui .floating:not(:disabled):hover{background:var(--mark);filter:brightness(1.05)}
+.floating[data-selected=true]::after,.floating[data-working=true]::after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#1eb685;border:2.5px solid white;top:-2px;right:-2px}
+.floating[data-working=true]::after{background:#ffc156}
+.progress-row{display:flex;align-items:flex-start;gap:9px}
+.progress-row .mark{width:32px;height:32px;border-radius:9px}
+.progress-title{font-size:14px;font-weight:680;line-height:1.55}
+.summary-line,.config-detail{color:var(--sub);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.summary-line{margin:2px 0 0}
+[data-phase=error] .progress-title,.config-detail.bad{color:var(--error)}
+.progress-rail{height:5px;overflow:hidden;border-radius:5px;background:var(--wash);margin-top:13px}
+.progress-bar{height:100%;background:linear-gradient(90deg,#4778f4,#8152e6);border-radius:inherit;transition:width .2s}
+.pager-actions{margin-top:12px;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+.pager-actions button{min-height:34px}
+.config h2{font-size:20px;line-height:1.45;color:var(--ink);margin:0 0 8px}
+.config p{color:var(--sub);font-size:13px;line-height:1.75;margin:7px 0}
+.config .stack{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px}
+.config .stack .primary{flex:1;min-height:43px}
+.config .config-detail{padding:10px 12px;border-radius:12px;background:var(--field);margin:10px 0 2px}
+.config .danger{color:var(--error);background:transparent}
+@media(pointer:coarse),(max-width:550px){
+  .box{border-radius:22px;padding:15px}
+  .box,.box.compact{max-width:calc(100vw - 20px);width:min(430px,calc(100vw - 20px))}
+  .top{gap:8px;padding-bottom:12px}
+  .top .sub{font-size:11px}
+  .summary-line,.config-detail{font-size:13px}
+  .pager-actions>button,.bottom-line .page-btn{min-height:43px}
+  .progress-title{font-size:15px}
+  .hc-ui .answer{max-height:31dvh}
+}
+@media(max-width:355px){.top .sub{display:none}.bottom-line .hint{font-size:11px}}
+
+.pager-actions button{padding:0 8px;font-size:12px;gap:4px}
+.pager-actions button svg{width:15px}
+.box.compact{width:382px}
+.hc-ui .selection-trigger{box-shadow:0 3px 14px #1515444f;background:var(--mark);color:white;min-height:32px;padding:0 11px;border-radius:10px;font-size:13px}
+.hc-ui .selection-trigger:hover{color:white;background:var(--accent-deep)}
+
+.hc-ui.hc-choices{display:flex;align-items:center;gap:2px;border:1px solid var(--line);padding:3px;background:var(--canvas);box-shadow:0 3px 20px #18264633;border-radius:13px}
+.hc-ui.hc-choices button{min-height:30px;padding:0 9px;font-size:13px;border-radius:9px}
+.hc-ui.hc-choices button:not(.primary){background:transparent;color:var(--ink)}
+.hc-ui.hc-choices button:not(.primary):hover{background:var(--wash);color:var(--accent)}

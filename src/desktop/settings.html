@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HuaCi · 划词 AI</title><link rel="icon" href="icons/i48.png"><link rel="stylesheet" href="settings.css">
+<script defer src="lib/pdf-lib.min.js"></script><script defer src="lib/fontkit.umd.min.js"></script>
+<script src="lib/tesseract.min.js" defer></script><script defer src="settings.js"></script></head>
+<body class="hc-ui">
+<header><div class="bar"><a href="#text" class="brand"><img width="36" height="36" src="icons/i48.png" alt="">划词 AI <small>3.1.0</small></a>
+<nav><a href="#text">划词</a><a href="#files">图片与 PDF</a><a href="#history">历史</a><a href="#setup">设置</a></nav>
+<a id="state" href="#setup">正在连接</a></div></header>
+<main>
+<section id="text" hidden>
+<div class="heading"><div><h1>划词小窗</h1><p>选中网页文字，按 <kbd id="key-selection">Alt + Shift + Q</kbd> 即可翻译。</p></div><button id="sample">试用例句</button></div>
+<div class="card" id="studio"></div>
+<div class="hintbox"><strong>跨应用划词</strong><p>从其他应用复制文字到上方，或在 Windows 设置全局划词。选区会先在这里预览，由你决定是否发送。</p><a href="#setup">设置 Windows 快捷键 →</a></div>
+</section>
+<section id="files" hidden>
+<div class="heading"><div><h1>图片与 PDF</h1><p>在本机提取文字，或让视觉模型分析图表和页面。截图快捷键 <kbd id="key-capture">Alt + Shift + S</kbd></p></div>
+<button id="pick" class="primary">打开文件</button></div>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp,application/pdf,.txt,.md,.srt,.vtt" hidden>
+<div class="grid">
+<div class="card viewer">
+<div id="drop" tabindex="0" role="button"><div class="pic">＋</div><strong>拖入图片或 PDF</strong><p>支持粘贴截图，也可打开 TXT、Markdown、SRT 和 VTT</p></div>
+<div id="document" hidden>
+<div class="line"><strong id="filename"></strong><button class="link" id="reset-file">移除</button></div>
+<div id="paging"><label class="check"><input id="raw-layer" type="checkbox">读取原始文字层（含隐藏内容，仅影响预览和提问）</label><div class="line"><button id="prev">上一页</button><span id="number"></span><button id="next">下一页</button></div></div>
+<section id="book" hidden>
+<div class="line"><h2>整份 PDF 翻译</h2><span>原位替换 · 简体中文</span></div>
+<p>自动补识别图片和表格，跳过被遮挡的文字。生成新文件，原件保持不变。</p>
+<label class="check"><input type="checkbox" id="scan-all">每页额外扫描全图（较慢）</label>
+<div class="line"><button class="primary" id="translate-pdf">翻译整个 PDF</button><button id="pause-pdf" hidden>暂停</button><a class="download" id="download-pdf" hidden>下载中文 PDF</a></div>
+<progress id="pdf-progress" hidden></progress><p role="status" id="pdf-note"></p><button class="link" id="restart-pdf" hidden>重新翻译</button>
+</section>
+<div id="paper"><canvas id="sheet" width="0" height="0"></canvas><div id="crop" hidden></div></div>
+<p id="crophelp">在图上拖动框选区域。原图和文档默认留在本机。</p>
+<div class="line" id="imageTools"><button id="ocr">识别文字</button><button id="table">识别表格</button><button id="uncrop" class="link">清除框选</button>
+<select id="ocr-lang" aria-label="识别语言"><option value="eng+chi_sim">中英混合</option><option value="eng">英文</option><option value="chi_sim">简体中文</option></select></div>
+</div>
+<p id="file-note" role="status">文件上限 40 MB。可拖动框选识别区域。</p>
+</div>
+<div class="card"><h2>阅读与提问</h2><p>翻译、解释和总结将处理下方可编辑文字。</p><div id="extracted"></div>
+<div class="ask"><h2>问这份资料</h2>
+<select id="scope" aria-label="提问范围"><option value="text">仅发送上方文字</option><option value="image">发送图片 / 当前页截图 / 框选区域</option><option value="all">发送整份 PDF 的文字层</option></select>
+<textarea id="question" placeholder="例如，这张图里最明显的趋势是什么？" maxlength="1800" rows="3"></textarea>
+<p id="disclosure"></p><div class="line"><button class="primary" id="ask">提问</button><button id="stop-ask" hidden>停止</button><button class="link" id="copy-answer" hidden>复制回答</button></div>
+<div id="response" aria-live="polite"></div></div></div>
+</div></section>
+<section id="history" hidden><div class="heading"><div><h1>划词历史</h1><p>开启后只在本机保留最近 50 条文字处理结果。Windows 小窗与当前浏览器共用记录。</p></div><button id="clear-history">清空历史</button></div>
+<div class="card" id="rows"></div></section>
+<section id="setup" hidden>
+<div class="heading"><div><h1>翻译与划词设置</h1><p>电脑划词、网页和文档共用下方服务。默认只在本机处理。</p></div><a href="#text">打开划词小窗 →</a></div>
+<div class="grid">
+<div class="card stack">
+<h2>翻译服务</h2>
+<label>当前引擎<select id="service"></select></label>
+<p class="notice" id="desc"></p>
+<label id="srcrow">原文语言<select id="source"><option value="auto">自动判断中英日韩俄，其他按英文</option><option value="en">英语</option><option value="zh">中文 → 英语</option><option value="fr">法语</option><option value="de">德语</option><option value="ja">日语</option><option value="ko">韩语</option><option value="ru">俄语</option><option value="it">意大利语</option><option value="pt">葡萄牙语</option><option value="es">西班牙语</option></select></label>
+<label id="urlrow" hidden>接口根地址<input id="base" placeholder="https://api.example.com/v1" type="url" autocomplete="off"></label>
+<label id="modelrow" hidden>模型名称<input id="model" maxlength="96" placeholder="服务商提供的模型 ID"></label>
+<div id="credentials" hidden><label>API 密钥<input type="password" autocomplete="off" id="secret" placeholder="粘贴当前服务的密钥"></label>
+<label class="check"><input type="checkbox" id="remember">加密保存在此浏览器，关闭后保留</label>
+<button class="link" id="forget">删除该服务的密钥</button></div>
+<div class="line"><button id="test">准备语言包</button><span id="status"></span></div>
+<p id="capabilities"></p>
+</div>
+<div class="card stack">
+<h2>划词和阅读</h2>
+<label class="check"><input type="checkbox" id="hover">选中文字后显示翻译按钮</label><p>开启需授权普通网页，刷新网页生效。关闭时，先单击扩展图标或按快捷键，仅当前页面启用。选中文字不会自动发送。</p>
+<label class="check"><input type="checkbox" id="history-on">保存本机划词历史</label><p>默认关闭。关闭并保存会清空记录。整页、视频和文档提问不记入历史。</p>
+<label>整页翻译显示<select id="style"><option value="dual">双语对照</option><option value="only">仅显示译文</option></select></label>
+<div class="shortcut"><b>划词即译</b><kbd id="key-selection2"></kbd><b>翻译整页 / 原文</b><kbd id="key-page"></kbd><b>框选截图</b><kbd id="key-capture2"></kbd></div>
+<p>右键点击扩展图标，可翻译正在播放的视频字幕。请先开启原字幕。</p>
+</div>
+</div>
+<div class="card extra"><div class="line"><h2>Windows 全局划词</h2><span id="native"></span></div>
+<p>可选功能。在 Windows 助手目录打开注册工具，填写下方扩展 ID。再勾选并保存，浏览器运行时按 Ctrl + Alt + Q 读取系统选区。请只连接一个浏览器。</p>
+<div class="line"><code id="extension-id"></code><button class="link" id="copy-id">复制 ID</button><button id="connect">重新连接</button></div>
+<label class="check"><input type="checkbox" id="bridge">连接本机划词助手</label></div>
+<div class="savebar"><span role="status" id="notice"></span><button class="primary" id="save">保存设置</button></div>
+</section>
+</main></body></html>

@@ -1,0 +1,70 @@
+name: HuaCi packaged builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml', 'package.json']
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win32-x64
+          - os: macos-latest
+            target: darwin-arm64
+          - os: macos-latest
+            target: darwin-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: node restore.cjs
+      - run: node tests/unit.cjs
+      - if: runner.os == 'Windows'
+        run: |
+          ./windows/build.ps1
+          node package.cjs
+      - if: runner.os == 'macOS'
+        run: osacompile -o "$RUNNER_TEMP/selection.scpt" native/selection.applescript
+      - run: node native/package.cjs ${{ matrix.target }}
+      - run: node tests/release.cjs
+      - if: matrix.target == 'darwin-arm64'
+        run: |
+          ditto -x -k release/*macOS-arm64.zip "$RUNNER_TEMP/check"
+          export HUACI_PACKAGED="$RUNNER_TEMP/check/HuaCi.app/Contents/MacOS/Electron"
+          node tests/app.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HuaCi-${{ matrix.target }}
+          path: release/*.zip
+          if-no-files-found: error
+  release:
+    if: github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release HuaCi 3.1.0')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: HuaCi-*
+          merge-multiple: true
+          path: assets
+      - name: Publish verified packages as a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd assets
+          test "$(find . -name '*.zip' | wc -l)" -eq 5
+          sha256sum *.zip > SHA256SUMS.txt
+          gh release create v3.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'HuaCi 3.1.0 · 桌面预览与 PDF 混排' --notes '新增 Windows 和 macOS 独立应用、图片表格提取、混排 PDF 识别和可见性过滤。独立端使用 Ctrl / ⌘ + Alt + H 预览选区。桌面程序未做商业签名或 Apple 公证，复杂图表请与原文核对。' *.zip SHA256SUMS.txt

@@ -1,0 +1,76 @@
+{
+  "manifest_version": 3,
+  "name": "划词 AI · HuaCi 双语翻译",
+  "short_name": "划词 AI",
+  "description": "划词即译、网页双语对照、截图识别、PDF 与视频字幕翻译。可用浏览器本地翻译、MyMemory 或自选 AI 模型。",
+  "version": "3.1.0",
+  "minimum_chrome_version": "125",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "contextMenus",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "https://api.deepseek.com/*",
+    "https://api.openai.com/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.mymemory.translated.net/*",
+    "http://127.0.0.1/*"
+  ],
+  "icons": {
+    "16": "icons/i16.png",
+    "32": "icons/i32.png",
+    "48": "icons/i48.png",
+    "128": "icons/i128.png"
+  },
+  "action": {
+    "default_title": "划词 AI · 选中文字后点击即译，否则翻译整页",
+    "default_icon": {
+      "16": "icons/i16.png",
+      "32": "icons/i32.png",
+      "48": "icons/i48.png",
+      "128": "icons/i128.png"
+    }
+  },
+  "commands": {
+    "selection": {
+      "suggested_key": {
+        "default": "Alt+Shift+Q",
+        "mac": "Option+Shift+Q"
+      },
+      "description": "打开划词小窗或粘贴文字"
+    },
+    "workspace": {
+      "description": "打开独立文字窗口，可粘贴其他应用中的文字",
+      "global": true
+    },
+    "capture": {
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "Option+Shift+S"
+      },
+      "description": "截图并框选识别区域"
+    },
+    "whole-page": {
+      "suggested_key": {
+        "default": "Alt+Q",
+        "mac": "Option+Q"
+      },
+      "description": "整页翻译或切换原文"
+    }
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "options_page": "settings.html",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; frame-ancestors 'none';"
+  },
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjI35TtmaScZdaS5X1sBCTHV5saHhMlaN34yq5oSUkrxRHxwABY4rbCnKoaKMflMceHv/HcmxBtSOWc7K/bdxNAKwQEKcJaY7YzoadxMvYxcqg7PeZwiYPYPwuyaLgPyjpb27w7sCBzp9BfBA0FadA5qCbuQVOim48XcqzYMTZ6LTngGqn1Qf3AHacgRjy1jgpUUuW5iTAANy9oT3rkGL1mkjZP8AwmFeCoocI4cV56tTB1d1FehwESTSJPZ5f3OtjZ/OCHv0RbpklkevfSEm4zaLpO3AVq+Dl3j8Owg4UdGF1AtqKgIWODKqBqMOGfpp7qrn+TsmdeVXW8PfSHmSnQIDAQAB"
+}

@@ -1,0 +1,16 @@
+#web{max-width:720px;margin:auto}
+#web-status{color:var(--sub);font-size:13px}
+#text .hintbox,#web .hintbox{border:1px solid var(--line);background:var(--canvas);border-radius:16px}
+#text .hintbox strong,#web .hintbox strong{font-size:15px}
+#text .heading p{line-height:2.3}
+#text .heading h1{margin-bottom:2px}
+#text .field{background:var(--field)}
+#text .task{border-radius:12px}
+#text .task:first-child{background:var(--accent);color:white}
+#paging>.line{margin:12px 0;justify-content:space-between}
+#paging label{font-size:12px;color:var(--sub);font-weight:450}
+#web .card{gap:18px}
+#address{font-size:16px;padding:13px}
+#state{max-width:210px}
+@media(max-width:915px){nav a{padding:8px}.bar{gap:6px}.brand small{display:none}}
+@media(max-width:760px){.bar{padding-top:12px;gap:12px}.bar nav{order:3;width:100%}}

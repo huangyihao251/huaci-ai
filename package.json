@@ -1,0 +1,23 @@
+{
+  "name": "huaci-reader",
+  "private": true,
+  "version": "3.1.0",
+  "description": "Browser reader for Windows, macOS, Android and iOS",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tests/unit.cjs",
+    "desktop": "node tests/desktop.cjs",
+    "mobile": "node tests/mobile.cjs",
+    "package": "node package.cjs",
+    "app": "node native/build.cjs",
+    "test:pdf": "node tests/pdf.cjs",
+    "test:app": "node tests/app.cjs"
+  },
+  "devDependencies": {
+    "jszip": "3.10.1",
+    "playwright": "1.62.1",
+    "pdfjs-dist": "5.6.205",
+    "electron": "45.8.2",
+    "pdf-lib": "1.17.1"
+  }
+}

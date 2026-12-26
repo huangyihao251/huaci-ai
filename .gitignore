@@ -1,0 +1,11 @@
+node_modules/
+dist/
+release/
+checks/
+vendor/
+cache/
+windows/*.exe
+windows/*.dll
+.env*
+*.log
+.DS_Store

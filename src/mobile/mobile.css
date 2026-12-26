@@ -1,0 +1,5 @@
+.hc-ui .setup-link{
+  flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;font-weight:600;
+  padding:0 15px;border-radius:12px;color:#fff;background:var(--accent);font-size:14px;text-decoration:none;white-space:nowrap;
+}
+.hc-ui .setup-link:active{filter:brightness(.95)}
