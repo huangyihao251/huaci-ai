@@ -1,7 +1,7 @@
 {
   "name": "huaci-reader",
   "private": true,
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Browser reader for Windows, macOS, Android and iOS",
   "scripts": {
     "build": "node build.cjs",

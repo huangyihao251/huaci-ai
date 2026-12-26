@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         划词 AI · 划词与整页翻译
 // @namespace    cn.huaci.reading
-// @version      3.1.0
+// @version      3.1.1
 // @description  轻点「A 文」翻译选区或整页。支持双语对照、MyMemory 与 DeepSeek。
 // @match        https://*/*
 // @exclude      https://api.deepseek.com/*

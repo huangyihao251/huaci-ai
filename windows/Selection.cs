@@ -12,7 +12,7 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 using System.Web.Script.Serialization;
 [assembly: AssemblyTitle("HuaCi · Windows 选区助手")]
-[assembly: AssemblyVersion("3.1.0.0")]
+[assembly: AssemblyVersion("3.1.1.0")]
 namespace HuaCi {
   static class Selection {
     const string Host="cn.huaci.selection";

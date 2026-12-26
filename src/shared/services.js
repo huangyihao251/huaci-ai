@@ -100,7 +100,7 @@ function payloadFor(job,pref){
   const body=buildPayload(job),service=pref.service;
   body.model=pref.models[service];
   body.stream=job.kind==='text';
-  if(service!=='deepseek')delete body.thinking;
+  if(service!=='deepseek'){delete body.thinking;delete body.temperature;}
   if(service==='custom')delete body.response_format;
   if(service==='openai'){body.max_completion_tokens=body.max_tokens;delete body.max_tokens;}
   return body;

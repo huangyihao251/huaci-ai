@@ -46,12 +46,12 @@ function fakeResponse(url,body,map) {
   const q=JSON.parse(body);
   let content;
   if(q.response_format) {
-    const values=JSON.parse(q.messages[1].content);
+    const values=JSON.parse(q.messages.at(-1).content);
     for(const k of Object.keys(values))values[k]=map[values[k]]||'译文 '+k;
     content=JSON.stringify(values);
   }else{
     const system=q.messages[0].content;
-    content=system.includes('解释')?'这句话说明，放慢脚步有助于发现细节。':system.includes('润色')?'A quiet walk reveals details we often miss.':system.includes('总结')?'慢下来，更能发现平时忽视的细节。':map[q.messages[1].content]||'一点点好奇心，就能打开一个新世界。';
+    content=system.includes('解释')?'这句话说明，放慢脚步有助于发现细节。':system.includes('润色')?'A quiet walk reveals details we often miss.':system.includes('总结')?'慢下来，更能发现平时忽视的细节。':map[q.messages.at(-1).content]||'一点点好奇心，就能打开一个新世界。';
   }
   return {choices:[{finish_reason:'stop',message:{content}}]};
 }
@@ -81,7 +81,7 @@ async function poll(fn,condition=Boolean,timeout=6500){
 }
 function verifyTexts(calls) {
   const submitted=calls.filter(x=>x.body).map(x=>JSON.parse(x.body));
-  const all=submitted.filter(x=>x.response_format).flatMap(x=>Object.values(JSON.parse(x.messages[1].content)));
+  const all=submitted.filter(x=>x.response_format).flatMap(x=>Object.values(JSON.parse(x.messages.at(-1).content)));
   assert.equal(all.filter(x=>x===example).length,1);
   for(const expected of [phrase,other,'Inside an open shadow','Frame title','Studio notes'])assert.ok(all.includes(expected),'missing '+expected);
   for(const secret of ['Password input','Private message','CSS hidden','Hidden text','Another hidden child','Personal email','My private','Omit this','完全中文内容','neverdisclose','Private function','Function content','Original labels','Hidden detail text','mail@example.test','example.com/secret',key]){

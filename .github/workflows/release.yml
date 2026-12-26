@@ -49,7 +49,7 @@ jobs:
           path: release/*.zip
           if-no-files-found: error
   release:
-    if: github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release HuaCi 3.1.0')
+    if: github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release HuaCi 3.1.1')
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -67,4 +67,4 @@ jobs:
           cd assets
           test "$(find . -name '*.zip' | wc -l)" -eq 5
           sha256sum *.zip > SHA256SUMS.txt
-          gh release create v3.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'HuaCi 3.1.0 · 桌面预览与 PDF 混排' --notes '新增 Windows 和 macOS 独立应用、图片表格提取、混排 PDF 识别和可见性过滤。独立端使用 Ctrl / ⌘ + Alt + H 预览选区。桌面程序未做商业签名或 Apple 公证，复杂图表请与原文核对。' *.zip SHA256SUMS.txt
+          gh release create v3.1.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title 'HuaCi 3.1.1 · 课件翻译与图表排版' --notes '优化 PDF 上下文和中文断行、跨行表头合并与斜排矢量图注识别。独立端使用 Ctrl / ⌘ + Alt + H 预览选区。桌面程序未做商业签名或 Apple 公证，复杂图表请与原文核对。' *.zip SHA256SUMS.txt

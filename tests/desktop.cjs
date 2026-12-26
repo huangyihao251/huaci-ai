@@ -26,7 +26,7 @@ async function test(channel){
       const event=s=>'data: '+JSON.stringify({choices:[{delta:{content:s}}]})+'\r\n\r\n';
       return r.fulfill({contentType:'text/event-stream',body:event(sample.slice(0,3))+event(sample.slice(3))+'data: [DONE]\n\n'});
     }
-    if(quota&&body?.includes('Blue sky')){quota=false;return r.fulfill({status:429,body:'limit'});}
+    if(quota&&body&&JSON.parse(body).messages.at(-1).content.includes('Blue sky')){quota=false;return r.fulfill({status:429,body:'limit'});}
     return r.fulfill({json:fakeResponse(url,body,{...mapping,'Blue sky':'蓝色天空','Green apples':'青苹果','Hello World':'你好世界'})});
    }
    return r.abort();
@@ -114,7 +114,9 @@ async function test(channel){
   options.once('dialog',d=>d.accept());await options.click('#translate-pdf');
   await options.waitForFunction(()=>document.getElementById('pdf-note').classList.contains('bad')||document.getElementById('pdf-note').innerText.includes('已生成'),null,{timeout:50000});
   log('resume',await options.innerText('#pdf-note'));
-  assert.equal(requests.slice(bookStart).filter(r=>r.body?.includes('Green apples')).length,1);
+  const indexed=requests.slice(bookStart).map(r=>JSON.parse(r.body)).map(b=>JSON.parse(b.messages.at(-1).content));
+  assert.equal(indexed.flatMap(q=>Object.values(q)).filter(value=>value==='Green apples').length,1);
+  assert.equal(indexed.flatMap(q=>Object.values(q)).filter(value=>value==='Blue sky').length,2);
   const [download]=await Promise.all([options.waitForEvent('download'),options.click('#download-pdf')]);
   const savedFile=path.join(previews,channel+'-book.pdf');await download.saveAs(savedFile);
   assert.equal((await PDFDocument.load(fs.readFileSync(savedFile))).getPageCount(),3);

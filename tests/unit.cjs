@@ -135,3 +135,37 @@ test('anonymous translation respects the byte limit without splitting unicode',(
   const chunks=tools.bytePieces(t);assert.equal(chunks.join(''),t);
   for(const piece of chunks)assert.ok(Buffer.byteLength(piece)<500);
 });
+test('PDF context is isolated, bounded and never part of the index of strings to return',()=>{
+  const job={...page,bookContext:['Lecture 1','Planning'],related:[['Plant layout','工厂布局']]};
+  const data=buildPayload(job);
+  assert.equal(data.messages.length,3);
+  assert.equal(data.messages.at(-1).content,buildPayload(page).messages.at(-1).content);
+  assert(!data.messages[0].content.includes('Planning'));
+  assert.equal(JSON.parse(data.messages[1].content).sourceHeadings[1],'Planning');
+  assert.equal(buildPayload(page).messages.length,2);
+  assert.throws(()=>buildPayload({...job,bookContext:[fakeKey]}),assertCode('SENSITIVE'));
+  assert.throws(()=>buildPayload({...job,related:[['a',fakeKey]]}),assertCode('SENSITIVE'));
+  assert.throws(()=>buildPayload({...job,bookContext:Array(6).fill('A')}),assertCode('INVALID'));
+});
+const layoutCode=fs.readFileSync(path.join(root,'src/desktop/pdf-export.js'),'utf8').split('async function translateBook()')[0];
+const layout=vm.runInNewContext(shared+'\n'+layoutCode+'\n;({readableLines,nearbyTerms,paragraphs,sourceHeadings})',{URL,TextEncoder,TextDecoder});
+test('word wrapping conserves characters, visible headings and context remain job-local',()=>{
+  const lines=layout.readableLines(['已登记的产','品明细'],1,5,s=>s.length);
+  assert.equal(lines.join(''),'已登记的产品明细');
+  assert.ok(lines.every(s=>s.length<=5));
+  const examples=[['Overhead rate','费率'],['Asset types','资产类型']];
+  assert.equal(layout.nearbyTerms(examples,['Current overhead rate'])[0][0],'Overhead rate');
+  assert.equal(layout.nearbyTerms(examples,['Office hours']).length,0);
+  const run={};
+  layout.sourceHeadings(run,[{text:'Main topic',y:0,size:10}],1);
+  assert.equal(layout.sourceHeadings(run,[{text:'New section',y:3,size:12}],2).length,2);
+  assert.equal(layout.sourceHeadings({},[{text:fakeKey,y:3,size:12}],1).length,0);
+});
+test('merge wrapped OCR headings but keep independent table cells and names safe',()=>{
+  const cell=(text,x,y,w,order)=>({text,x,y,w,h:25,order,size:26,cell:true,ocr:true});
+  const a=cell('Results of the comparison',100,30,400,0);
+  const b=cell('with new equipment',150,65,300,1);
+  assert.equal(layout.paragraphs([a,b]).length,1);
+  assert.equal(layout.paragraphs([a,b,cell('Standard',520,65,130,2)]).length,3);
+  assert.equal(layout.paragraphs([cell('Dr. Example Name',50,35,220,0)]).length,0);
+});
